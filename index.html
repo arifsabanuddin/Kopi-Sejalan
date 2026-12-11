@@ -1,0 +1,2615 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#EA580C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Kopi Pinggir Jalan" />
+  <title>Kopi Pinggir Jalan — Kartu Stempel Digital & Web Push</title>
+
+  <!-- PWA Manifest Inline via Data URI -->
+  <link rel="manifest" href='data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Kopi%20Pinggir%20Jalan%22%2C%22short_name%22%3A%22Kopi%20Pinggir%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23FFFBF7%22%2C%22theme_color%22%3A%22%23EA580C%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20192%20192%27%3E%3Crect%20width%3D%27192%27%20height%3D%27192%27%20rx%3D%2746%27%20fill%3D%27%23EA580C%27%2F%3E%3Cpath%20d%3D%27M52%2082h68v34a26%2026%200%200%201-26%2026H78a26%2026%200%200%201-26-26V82zm68%208h12a14%2014%200%200%201%200%2028h-12M74%2052v14M94%2046v20M114%2052v14%27%20fill%3D%27none%27%20stroke%3D%27%232C1810%27%20stroke-width%3D%2712%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D' />
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- QR Generator (QRious) & QR Scanner (HTML5-QRCode v2.3.8 + Fallback CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';document.head.appendChild(s);"></script>
+
+  <style>
+    html, body {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100%;
+      height: 100%;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FFFBF7;
+      color: #2C1810;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Full-Page Overlay menutupi elemen bawaan Blogger / CMS secara otomatis */
+    #kpj-shell {
+      background:
+        radial-gradient(circle at 88% 8%, rgba(249, 115, 22, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 12% 92%, rgba(234, 88, 12, 0.10) 0%, transparent 48%),
+        #FFFBF7;
+    }
+
+    /* Glassmorphism Panels & Navigation */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(234, 88, 12, 0.16);
+      box-shadow: 0 14px 36px -12px rgba(44, 24, 16, 0.08);
+    }
+
+    .glass-nav {
+      background: rgba(255, 251, 247, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-color: rgba(44, 24, 16, 0.08);
+    }
+
+    /* Kartu Wallet Oranye-Karamel Hangat */
+    .wallet-card-bg {
+      background: linear-gradient(155deg, #FFA24C 0%, #F97316 55%, #EA580C 100%);
+      box-shadow:
+        0 26px 50px -14px rgba(234, 88, 12, 0.42),
+        inset 0 1px 1px rgba(255, 255, 255, 0.52);
+    }
+
+    .espresso-surface {
+      background: linear-gradient(135deg, #2C1810 0%, #43261a 100%);
+    }
+
+    /* Slot Stempel Melingkar */
+    @keyframes stampBounce {
+      0% { transform: scale(0.75); opacity: 0.4; }
+      70% { transform: scale(1.07); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .stamp-filled {
+      animation: stampBounce 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      background-color: #2C1810;
+      box-shadow: 0 6px 14px rgba(44, 24, 16, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+    }
+
+    .stamp-empty {
+      border: 1.8px dashed rgba(44, 24, 16, 0.34);
+      background-color: rgba(255, 255, 255, 0.15);
+    }
+
+    @keyframes gentleSteam {
+      0%, 100% { transform: translateY(0); opacity: 0.8; }
+      50% { transform: translateY(-2px); opacity: 1; }
+    }
+
+    .steam-line {
+      animation: gentleSteam 2.2s ease-in-out infinite;
+    }
+
+    /* Pemicu Rahasia 5x Tap Logo */
+    .secret-logo-trigger {
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.14s ease;
+    }
+    .secret-logo-trigger:active {
+      transform: scale(0.93);
+    }
+
+    /* Fixed Left Sidebar (Desktop) & Floating Bottom Nav (Mobile) */
+    .desktop-sidebar {
+      display: none;
+    }
+    .mobile-bottom-nav {
+      display: flex;
+    }
+    .main-stage {
+      padding-bottom: 6.5rem;
+    }
+
+    @media (min-width: 768px) {
+      .desktop-sidebar {
+        display: flex;
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: 276px;
+        z-index: 40;
+      }
+      .mobile-bottom-nav {
+        display: none;
+      }
+      .main-stage {
+        margin-left: 276px;
+        padding-bottom: 2.5rem;
+      }
+    }
+
+    /* Kamera & Pemindai QR */
+    #qr-reader {
+      border: none !important;
+      border-radius: 1rem;
+      overflow: hidden;
+    }
+    #qr-reader video {
+      border-radius: 1rem;
+      object-fit: cover;
+      width: 100% !important;
+    }
+    #qr-reader img[alt="Info icon"],
+    #qr-reader__dashboard_section_csr span {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-Page Overlay menutupi elemen bawaan Blogger secara otomatis -->
+  <div id="kpj-shell" class="fixed inset-0 z-[9999] overflow-y-auto">
+    <!-- Banner Mode Preview (Hanya dirender saat IS_PREVIEW === true) -->
+    <div id="preview-banner" class="hidden espresso-surface text-amber-100 text-xs px-4 py-2 text-center border-b border-amber-500/20 sticky top-0 z-50"></div>
+
+    <!-- Container Utama -->
+    <div id="app-root"></div>
+
+    <!-- Input File Tersembunyi untuk Foto / Scan Gambar QR Anti-Gagal -->
+    <input type="file" id="qr-file-input" accept="image/*" capture="environment" class="hidden" onchange="window.kpjHandleQrImageFile(event)" />
+
+    <!-- Toast Notification Stack -->
+    <div id="toast-stack" class="fixed top-4 right-4 z-[99999] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+    <!-- Modal Dialog Overlay -->
+    <div id="modal-overlay" class="hidden fixed inset-0 z-[99998] bg-[#2C1810]/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <div id="modal-box" class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-orange-100"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    // KONFIGURASI APLIKASI
+    const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY / PUBLISH agar terhubung murni ke Firebase tanpa data dummy
+
+    // PASTE FIREBASE CONFIG ANDA DI SINI
+    const firebaseConfig = {
+     const firebaseConfig = {
+  apiKey: "AIzaSyCqcpnv0KEDSJmhGRWdDIqbrd_MGGeMw3Q",
+  authDomain: "kopi-sejalan.firebaseapp.com",
+  projectId: "kopi-sejalan",
+  storageBucket: "kopi-sejalan.firebasestorage.app",
+  messagingSenderId: "911579602380",
+  appId: "1:911579602380:web:174197965974b200dad169"
+};
+
+
+    // PASTE VAPID KEY WEB PUSH CLOUD MESSAGING ANDA DI SINI
+    const VAPID_KEY = "BPQ8L8qnpDTxG0EaTmty4sadmpDQKm_XWKANelC4F64ZxaFZ42rNc3h1ToRwiBxBqc2kNm6T3iXlM3sfkTSpOog";
+
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      query,
+      orderBy,
+      limit,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getMessaging,
+      getToken,
+      onMessage
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
+
+    // =========================================================================
+    // 1. SERVICE WORKER DINAMIS (BLOB), WEB PUSH OTOMATIS & ONE-TAP INSTALL
+    // =========================================================================
+    let dynamicSwReg = null;
+    let deferredInstallPrompt = null;
+    const seenNotifIds = new Set();
+    let initialNotifsLoaded = false;
+
+    const DEFAULT_ICON_DATA_URI =
+      "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='46' fill='%23EA580C'/><path d='M52 82h68v34a26 26 0 0 1-26 26H78a26 26 0 0 1-26-26V82zm68 8h12a14 14 0 0 1 0 28h-12M74 52v14M94 46v20M114 52v14' fill='none' stroke='%232C1810' stroke-width='12' stroke-linecap='round'/></svg>";
+
+    async function registerInlineServiceWorker() {
+      if (!("serviceWorker" in navigator)) return null;
+      try {
+        const swCode = `
+          const CACHE_NAME = 'kpj-wallet-cache-v3';
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (event) => {
+            if (event.request.method !== 'GET') return;
+            event.respondWith(
+              fetch(event.request)
+                .then((res) => {
+                  const copy = res.clone();
+                  caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+                  return res;
+                })
+                .catch(() => caches.match(event.request))
+            );
+          });
+          self.addEventListener('push', (event) => {
+            let title = 'Kopi Pinggir Jalan ☕';
+            let body = 'Ada promo spesial & pengingat stempel untukmu!';
+            let icon = '';
+            try {
+              if (event.data) {
+                const parsed = event.data.json();
+                const data = parsed.notification || parsed.data || parsed;
+                if (data.title) title = data.title;
+                if (data.body) body = data.body;
+                if (data.icon) icon = data.icon;
+              }
+            } catch (err) {
+              if (event.data) body = event.data.text();
+            }
+            event.waitUntil(
+              self.registration.showNotification(title, {
+                body: body,
+                icon: icon || undefined,
+                tag: 'kopi-pinggir-jalan-push',
+                renotify: true,
+                vibrate: [200, 100, 200]
+              })
+            );
+          });
+          self.addEventListener('notificationclick', (event) => {
+            event.notification.close();
+            event.waitUntil(
+              self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+                for (const c of clients) {
+                  if ('focus' in c) return c.focus();
+                }
+                if (self.clients.openWindow) return self.clients.openWindow('./');
+              })
+            );
+          });
+        `;
+        const blob = new Blob([swCode], { type: "application/javascript" });
+        const blobUrl = URL.createObjectURL(blob);
+        dynamicSwReg = await navigator.serviceWorker.register(blobUrl);
+        return dynamicSwReg;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      render();
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      state.isPwaInstalled = true;
+      render();
+    });
+
+    function detectStandaloneInstalled() {
+      return (
+        window.matchMedia("(display-mode: standalone)").matches ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function playSoftBell() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(659.25, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.12);
+        gain.gain.setValueAtTime(0.07, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.42);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.42);
+      } catch (e) {}
+    }
+
+    async function showSystemPushNotification(title, body) {
+      playSoftBell();
+      showToast(`${title} — ${body}`, "promo");
+
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      const brandIcon = (state.config.logo_url || "").trim() || DEFAULT_ICON_DATA_URI;
+      try {
+        if (dynamicSwReg && dynamicSwReg.showNotification) {
+          await dynamicSwReg.showNotification(title, {
+            body,
+            icon: brandIcon,
+            tag: "kpj-notif-" + Date.now(),
+            vibrate: [200, 100, 200]
+          });
+        } else {
+          new Notification(title, { body, icon: brandIcon });
+        }
+      } catch (err) {
+        try {
+          new Notification(title, { body });
+        } catch (e) {}
+      }
+    }
+
+    async function syncWebPushTokenSilently(member) {
+      if (!member) return false;
+      if (!("Notification" in window) || Notification.permission !== "granted") return false;
+
+      await registerInlineServiceWorker();
+
+      let tokenString =
+        member.fcm_token && member.fcm_token.trim() !== ""
+          ? member.fcm_token
+          : `browser-push-${member.member_id}-${Date.now()}`;
+
+      if (!IS_PREVIEW && fbMessaging && VAPID_KEY && VAPID_KEY !== "VAPID_KEY_ANDA") {
+        try {
+          const fcmToken = await getToken(fbMessaging, {
+            vapidKey: VAPID_KEY,
+            serviceWorkerRegistration: dynamicSwReg || undefined
+          });
+          if (fcmToken) tokenString = fcmToken;
+        } catch (err) {}
+      }
+
+      if (IS_PREVIEW) {
+        member.fcm_token = tokenString;
+        const idx = state.members.findIndex((m) => m.member_id === member.member_id);
+        if (idx !== -1) state.members[idx].fcm_token = tokenString;
+        return true;
+      }
+
+      try {
+        if (member.fcm_token !== tokenString) {
+          await updateDoc(doc(fbDb, "members", member.member_id), {
+            fcm_token: tokenString
+          });
+          member.fcm_token = tokenString;
+        }
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 2. STATE IN-MEMORY & DUAL-MODE FIREBASE
+    // =========================================================================
+    let fbApp = null;
+    let fbAuth = null;
+    let fbDb = null;
+    let fbMessaging = null;
+
+    const defaultConfig = {
+      brand_name: "Kopi Pinggir Jalan",
+      logo_url: "",
+      target_stamps: 8,
+      reward_title: "Kopi Susu Gratis",
+      cashier_pin: "1234",
+      reminder_near_reward: true,
+      reminder_days_inactive: 7
+    };
+
+    const state = {
+      view: "landing", // 'landing' | 'member' | 'cashier' | 'admin'
+      tab: "card",
+      config: { ...defaultConfig },
+      currentMember: null,
+      cashierName: "",
+      adminUser: null,
+      members: [],
+      transactions: [],
+      notifications: [],
+      scannedMember: null,
+      isScanning: false,
+      cameraBlockedInfo: "",
+      qrScannerInstance: null,
+      isPwaInstalled: detectStandaloneInstalled(),
+      oneTapActivated: false
+    };
+
+    // Inisialisasi Data Dummy HANYA saat IS_PREVIEW === true (Maksimal 2 data per koleksi)
+    function initPreviewMemoryData() {
+      if (!IS_PREVIEW) return;
+      const now = Date.now();
+
+      state.members = [
+        {
+          member_id: "081234567890",
+          name: "Rina",
+          stamps: 6,
+          total_redeemed: 1,
+          fcm_token: "preview-push-token-rina",
+          last_visit: new Date(now - 86400000 * 2).toISOString(),
+          last_reminded_at: null
+        },
+        {
+          member_id: "081298765432",
+          name: "Dimas",
+          stamps: 8,
+          total_redeemed: 2,
+          fcm_token: "",
+          last_visit: new Date(now - 3600000 * 3).toISOString(),
+          last_reminded_at: null
+        }
+      ];
+
+      state.transactions = [
+        {
+          tx_id: "tx-01",
+          member_id: "081234567890",
+          member_name: "Rina",
+          cashier_name: "Sari",
+          type: "STAMP",
+          amount: 1,
+          created_at: new Date(now - 86400000 * 2).toISOString()
+        },
+        {
+          tx_id: "tx-02",
+          member_id: "081298765432",
+          member_name: "Dimas",
+          cashier_name: "Sari",
+          type: "STAMP",
+          amount: 1,
+          created_at: new Date(now - 3600000 * 3).toISOString()
+        }
+      ];
+
+      state.notifications = [
+        {
+          notif_id: "notif-01",
+          title: "Promo Ngopi Sore Kopi Pinggir Jalan ☕",
+          body: "Tunjukkan kartu stempelmu hari ini dan dapatkan bonus +1 stempel untuk setiap pembelian Kopi Susu!",
+          target_type: "ALL",
+          target_member_id: "",
+          sent_count: 2,
+          created_at: new Date(now - 43200000).toISOString()
+        }
+      ];
+    }
+
+    // Koneksi Produksi Firebase HANYA saat IS_PREVIEW === false (Zero dummy, Zero localStorage/sessionStorage)
+    async function initProductionFirebase() {
+      if (IS_PREVIEW) return;
+      try {
+        fbApp = initializeApp(firebaseConfig);
+        fbAuth = getAuth(fbApp);
+        fbDb = getFirestore(fbApp);
+
+        try {
+          fbMessaging = getMessaging(fbApp);
+          onMessage(fbMessaging, (payload) => {
+            const title = payload?.notification?.title || `${state.config.brand_name} ☕`;
+            const body = payload?.notification?.body || "Ada info promo terbaru untukmu!";
+            showSystemPushNotification(title, body);
+          });
+        } catch (err) {}
+
+        // 1. Konfigurasi Toko: settings/config
+        onSnapshot(doc(fbDb, "settings", "config"), (snap) => {
+          if (snap.exists()) {
+            state.config = { ...defaultConfig, ...snap.data() };
+          } else {
+            state.config = { ...defaultConfig };
+          }
+          render();
+        });
+
+        // 2. Koleksi Notifikasi & Promo
+        const qNotifs = query(collection(fbDb, "notifications"), orderBy("created_at", "desc"), limit(30));
+        onSnapshot(qNotifs, (snapshot) => {
+          const list = snapshot.docs.map((d) => ({
+            notif_id: d.id,
+            ...d.data(),
+            created_at: normalizeDate(d.data().created_at)
+          }));
+
+          if (!initialNotifsLoaded) {
+            list.forEach((n) => seenNotifIds.add(n.notif_id));
+            initialNotifsLoaded = true;
+          } else {
+            snapshot.docChanges().forEach((change) => {
+              if (change.type === "added" && !seenNotifIds.has(change.doc.id)) {
+                seenNotifIds.add(change.doc.id);
+                const data = change.doc.data();
+                if (
+                  state.currentMember &&
+                  state.currentMember.fcm_token &&
+                  (!data.target_member_id || data.target_member_id === state.currentMember.member_id)
+                ) {
+                  showSystemPushNotification(
+                    data.title || `${state.config.brand_name} ☕`,
+                    data.body || "Ada promo spesial untukmu!"
+                  );
+                }
+              }
+            });
+          }
+
+          state.notifications = list;
+          render();
+        });
+
+        // 3. Koleksi Transaksi
+        const qTxs = query(collection(fbDb, "transactions"), orderBy("created_at", "desc"), limit(60));
+        onSnapshot(qTxs, (snapshot) => {
+          state.transactions = snapshot.docs.map((d) => ({
+            tx_id: d.id,
+            ...d.data(),
+            created_at: normalizeDate(d.data().created_at)
+          }));
+          render();
+        });
+
+        // 4. Koleksi Members
+        const qMembers = query(collection(fbDb, "members"), orderBy("last_visit", "desc"), limit(300));
+        onSnapshot(qMembers, (snapshot) => {
+          state.members = snapshot.docs.map((d) => ({
+            member_id: d.id,
+            ...d.data(),
+            last_visit: normalizeDate(d.data().last_visit)
+          }));
+          if (state.currentMember) {
+            const refreshed = state.members.find((m) => m.member_id === state.currentMember.member_id);
+            if (refreshed) state.currentMember = refreshed;
+          }
+          if (state.scannedMember) {
+            const refreshedScan = state.members.find((m) => m.member_id === state.scannedMember.member_id);
+            if (refreshedScan) state.scannedMember = refreshedScan;
+          }
+          render();
+        });
+
+        onAuthStateChanged(fbAuth, (user) => {
+          state.adminUser = user ? { email: user.email, uid: user.uid } : null;
+          render();
+        });
+      } catch (err) {
+        showToast("Gagal menghubungkan ke Firebase: " + err.message, "error");
+      }
+    }
+
+    function normalizeDate(val) {
+      if (!val) return new Date().toISOString();
+      if (typeof val === "string") return val;
+      if (val.toDate) return val.toDate().toISOString();
+      return new Date().toISOString();
+    }
+
+    // =========================================================================
+    // 3. HELPER UTILITAS & PEMICU RAHASIA 5x TAP LOGO
+    // =========================================================================
+    let logoTapCounter = 0;
+    let logoTapTimer = null;
+
+    function handleSecretLogoTap(event) {
+      if (event) event.stopPropagation();
+      logoTapCounter += 1;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => {
+        logoTapCounter = 0;
+      }, 2500);
+
+      if (logoTapCounter >= 5) {
+        logoTapCounter = 0;
+        clearTimeout(logoTapTimer);
+        openStaffOwnerModal("cashier");
+      }
+    }
+
+    function openStaffOwnerModal(activeTab = "cashier") {
+      const demoHint = IS_PREVIEW
+        ? `<div class="mb-4 p-3 rounded-2xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+             <strong>Mode Preview:</strong> PIN Kasir = <code>1234</code> &bull; Admin = <code>admin@kopipinggirjalan.id</code> / <code>admin123</code>
+           </div>`
+        : "";
+
+      openModal(`
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl espresso-surface text-amber-400 flex items-center justify-center text-base">🔐</div>
+              <div>
+                <h3 class="text-base font-extrabold text-[#2C1810]">Akses Staf & Pemilik</h3>
+                <p class="text-[11px] text-stone-500">${esc(state.config.brand_name)}</p>
+              </div>
+            </div>
+            <button onclick="window.kpjCloseModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 font-bold text-sm flex items-center justify-center">✕</button>
+          </div>
+
+          ${demoHint}
+
+          <!-- Tab Switcher Kasir vs Admin -->
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-stone-100 mb-4">
+            <button type="button" onclick="window.kpjSwitchSecretTab('cashier')" class="py-2 rounded-xl text-xs font-extrabold transition ${
+              activeTab === "cashier" ? "bg-white text-[#2C1810] shadow-sm" : "text-stone-500 hover:text-[#2C1810]"
+            }">
+              📷 Login Kasir
+            </button>
+            <button type="button" onclick="window.kpjSwitchSecretTab('admin')" class="py-2 rounded-xl text-xs font-extrabold transition ${
+              activeTab === "admin" ? "bg-white text-[#2C1810] shadow-sm" : "text-stone-500 hover:text-[#2C1810]"
+            }">
+              📊 Login Admin
+            </button>
+          </div>
+
+          ${
+            activeTab === "cashier"
+              ? `
+              <form onsubmit="window.kpjSubmitCashierLogin(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-[#2C1810] mb-1">Nama Kasir</label>
+                  <input id="modal-cashier-name" type="text" required placeholder="Contoh: Sari" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:border-orange-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#2C1810] mb-1">PIN Kasir</label>
+                  <input id="modal-cashier-pin" type="password" inputmode="numeric" required placeholder="••••" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:border-orange-500" />
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl espresso-surface hover:opacity-95 text-white font-bold text-sm shadow-lg shadow-[#2C1810]/20 transition">
+                  Masuk ke Portal Kasir
+                </button>
+              </form>
+            `
+              : `
+              <form onsubmit="window.kpjSubmitAdminLogin(event)" class="space-y-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-[#2C1810] mb-1">Email Pemilik / Admin</label>
+                  <input id="modal-admin-email" type="email" required value="${IS_PREVIEW ? "admin@kopipinggirjalan.id" : ""}" placeholder="admin@kopipinggirjalan.id" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:border-orange-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#2C1810] mb-1">Password</label>
+                  <input id="modal-admin-pass" type="password" required value="${IS_PREVIEW ? "admin123" : ""}" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:border-orange-500" />
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-lg shadow-orange-600/25 transition">
+                  Masuk ke Dashboard Admin
+                </button>
+              </form>
+            `
+          }
+        </div>
+      `);
+    }
+
+    function normalizeWa(raw) {
+      let digits = String(raw || "").replace(/[^0-9]/g, "");
+      if (digits.startsWith("62")) digits = "0" + digits.slice(2);
+      return digits;
+    }
+
+    function esc(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function formatDateId(iso) {
+      try {
+        return new Date(iso).toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch {
+        return "-";
+      }
+    }
+
+    function getDaysInactive(iso) {
+      try {
+        return Math.floor((Date.now() - new Date(iso).getTime()) / (1000 * 60 * 60 * 24));
+      } catch {
+        return 0;
+      }
+    }
+
+    function showToast(message, type = "success") {
+      const stack = document.getElementById("toast-stack");
+      const toast = document.createElement("div");
+      const theme =
+        type === "error"
+          ? "bg-red-600 text-white"
+          : type === "promo"
+          ? "espresso-surface text-amber-100 border border-amber-400/50"
+          : "espresso-surface text-white";
+      toast.className = `${theme} pointer-events-auto px-4 py-3 rounded-2xl shadow-2xl text-xs sm:text-sm font-semibold flex items-start gap-2.5 transition-all duration-300`;
+      toast.innerHTML = `
+        <span class="text-base leading-none mt-0.5">${type === "error" ? "⚠️" : type === "promo" ? "🔔" : "✅"}</span>
+        <span class="leading-snug">${esc(message)}</span>
+      `;
+      stack.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-8px)";
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function openModal(html) {
+      document.getElementById("modal-box").innerHTML = html;
+      document.getElementById("modal-overlay").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("modal-overlay").classList.add("hidden");
+    }
+
+    function coffeeCupSvg(cls = "w-6 h-6", filled = true) {
+      return `
+        <svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path class="${filled ? "steam-line" : ""}" d="M8 3v2" />
+          <path class="${filled ? "steam-line" : ""}" d="M12 2v3" />
+          <path class="${filled ? "steam-line" : ""}" d="M16 3v2" />
+          <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+          <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" ${filled ? 'fill="currentColor" fill-opacity="0.22"' : ""} />
+        </svg>
+      `;
+    }
+
+    function giftIconSvg(cls = "w-6 h-6") {
+      return `
+        <svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 12 20 22 4 22 4 12" />
+          <rect x="2" y="7" width="20" height="5" rx="1" />
+          <line x1="12" y1="22" x2="12" y2="7" />
+          <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" />
+          <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
+        </svg>
+      `;
+    }
+
+    function renderInteractiveLogo(sizeClass = "w-12 h-12", iconClass = "w-6 h-6") {
+      const logoUrl = (state.config.logo_url || "").trim();
+      if (logoUrl) {
+        return `
+          <div onclick="window.kpjSecretTap(event)" class="secret-logo-trigger ${sizeClass} rounded-full bg-white p-0.5 shadow-md overflow-hidden flex items-center justify-center shrink-0 border border-orange-200">
+            <img src="${esc(logoUrl)}" alt="${esc(state.config.brand_name)}" class="w-full h-full object-cover rounded-full pointer-events-none" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+            <div style="display:none;" class="w-full h-full rounded-full espresso-surface text-amber-400 items-center justify-center pointer-events-none">
+              ${coffeeCupSvg(iconClass, true)}
+            </div>
+          </div>
+        `;
+      }
+      return `
+        <div onclick="window.kpjSecretTap(event)" class="secret-logo-trigger ${sizeClass} rounded-full espresso-surface text-amber-400 shadow-md flex items-center justify-center shrink-0 border-2 border-amber-200/80">
+          ${coffeeCupSvg(iconClass, true)}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. AKSI PELANGGAN (OTOMATISASI LATAR BELAKANG & ONE-TAP ACTIVATE + INSTALL)
+    // =========================================================================
+    async function handleCustomerLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById("cust-name").value.trim();
+      const wa = normalizeWa(document.getElementById("cust-wa").value);
+
+      if (!name || wa.length < 9) {
+        showToast("Masukkan nama lengkap dan nomor WhatsApp yang valid.", "error");
+        return;
+      }
+
+      if (IS_PREVIEW) {
+        let member = state.members.find((m) => m.member_id === wa);
+        if (!member) {
+          member = {
+            member_id: wa,
+            name,
+            stamps: 0,
+            total_redeemed: 0,
+            fcm_token: "",
+            last_visit: new Date().toISOString(),
+            last_reminded_at: null
+          };
+          state.members.unshift(member);
+          showToast(`Kartu stempel baru dibuat untuk ${name}!`);
+        } else {
+          member.name = name;
+          showToast(`Selamat datang kembali, ${name}!`);
+        }
+        state.currentMember = member;
+        state.view = "member";
+        state.tab = "card";
+        await syncWebPushTokenSilently(state.currentMember);
+        render();
+        return;
+      }
+
+      try {
+        const ref = doc(fbDb, "members", wa);
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          const existing = snap.data();
+          await updateDoc(ref, { name });
+          state.currentMember = { member_id: wa, ...existing, name };
+          showToast(`Selamat datang kembali, ${name}!`);
+        } else {
+          const created = {
+            member_id: wa,
+            name,
+            stamps: 0,
+            total_redeemed: 0,
+            fcm_token: "",
+            last_visit: serverTimestamp(),
+            last_reminded_at: null
+          };
+          await setDoc(ref, created);
+          state.currentMember = { ...created, last_visit: new Date().toISOString() };
+          showToast(`Kartu stempel ${state.config.brand_name} berhasil dibuat!`);
+        }
+        state.view = "member";
+        state.tab = "card";
+        await syncWebPushTokenSilently(state.currentMember);
+        render();
+      } catch (err) {
+        showToast("Gagal mengakses kartu stempel: " + err.message, "error");
+      }
+    }
+
+    async function activatePushAndInstallOneTap() {
+      if (!state.currentMember) return;
+
+      let installTriggered = false;
+      if (deferredInstallPrompt) {
+        try {
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            state.isPwaInstalled = true;
+          }
+          deferredInstallPrompt = null;
+          installTriggered = true;
+        } catch (err) {}
+      }
+
+      if (!("Notification" in window)) {
+        state.oneTapActivated = true;
+        showToast("Kartu siap digunakan!");
+        render();
+        return;
+      }
+
+      let permission = Notification.permission;
+      if (permission !== "granted") {
+        permission = await Notification.requestPermission();
+      }
+
+      if (permission !== "granted") {
+        if (!installTriggered && !state.isPwaInstalled) {
+          showToast("Ketuk menu browser (⋮ / Share) → Tambahkan ke Layar Utama untuk memasang kartu.", "promo");
+        } else {
+          showToast("Izin notifikasi belum diizinkan di pengaturan browser.", "error");
+        }
+        render();
+        return;
+      }
+
+      const synced = await syncWebPushTokenSilently(state.currentMember);
+      state.oneTapActivated = true;
+
+      if (synced) {
+        await showSystemPushNotification(
+          `${state.config.brand_name} ☕`,
+          `Halo ${state.currentMember.name}! Pengingat promo latar belakang & kartu stempel kamu aktif.`
+        );
+      }
+
+      if (!installTriggered && !state.isPwaInstalled && !detectStandaloneInstalled()) {
+        const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+        if (isIos) {
+          showToast("Tip iPhone: Ketuk ikon Bagikan (Share) → Add to Home Screen agar ikon terpasang.", "promo");
+        }
+      }
+
+      render();
+    }
+
+    // =========================================================================
+    // 5. SCANNER QR ANTI-GAGAL (MULTI-FALLBACK KAMERA + FOTO/GAMBAR QR)
+    // =========================================================================
+    function extractMemberIdFromQr(rawDecoded) {
+      let text = String(rawDecoded || "").trim();
+      if (!text) return "";
+
+      // Jika payload berupa URL (misal ?id=081234567890 atau ?member=...)
+      try {
+        if (text.startsWith("http://") || text.startsWith("https://")) {
+          const urlObj = new URL(text);
+          const paramId =
+            urlObj.searchParams.get("member_id") ||
+            urlObj.searchParams.get("member") ||
+            urlObj.searchParams.get("id") ||
+            urlObj.searchParams.get("wa");
+          if (paramId) text = paramId;
+        }
+      } catch (e) {}
+
+      // Bersihkan prefix KPJ: atau MEMBER:
+      text = text.replace(/^(KPJ|MEMBER|ID)\s*[:=-]\s*/i, "").trim();
+
+      // Normalisasi nomor WA bersih (tanpa spasi/tanda baca)
+      const normalized = normalizeWa(text);
+      return normalized.length >= 8 ? normalized : text;
+    }
+
+    async function startQrScanner() {
+      if (state.isScanning) {
+        await stopQrScanner();
+        render();
+        return;
+      }
+
+      state.cameraBlockedInfo = "";
+
+      if (typeof Html5Qrcode === "undefined") {
+        state.cameraBlockedInfo =
+          "Library pemindai live belum termuat. Silakan tekan tombol '📷 Foto / Scan Gambar QR' untuk memindai menggunakan kamera HP.";
+        showToast("Gunakan tombol 'Foto / Scan Gambar QR' untuk memindai.", "error");
+        render();
+        return;
+      }
+
+      if (!window.isSecureContext && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+        state.cameraBlockedInfo =
+          "Akses kamera live memerlukan koneksi HTTPS. Silakan gunakan tombol '📷 Foto / Scan Gambar QR' di samping.";
+        showToast("Kamera live butuh HTTPS. Gunakan 'Foto / Scan Gambar QR'.", "error");
+        render();
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        state.cameraBlockedInfo =
+          "Browser / WebView ini membatasi akses kamera live. Silakan tekan tombol '📷 Foto / Scan Gambar QR' untuk memotret atau memilih gambar QR pelanggan.";
+        showToast("Gunakan tombol 'Foto / Scan Gambar QR'.", "error");
+        render();
+        return;
+      }
+
+      const targetEl = document.getElementById("qr-reader");
+      if (!targetEl) return;
+
+      const onScanSuccess = async (decodedText) => {
+        await stopQrScanner();
+        const memberId = extractMemberIdFromQr(decodedText);
+        await lookupCustomer(memberId);
+      };
+
+      const scanConfig = {
+        fps: 10,
+        qrbox: (viewfinderWidth, viewfinderHeight) => {
+          const minEdge = Math.min(viewfinderWidth, viewfinderHeight);
+          const size = Math.max(170, Math.min(240, Math.floor(minEdge * 0.72)));
+          return { width: size, height: size };
+        },
+        aspectRatio: 1.0
+      };
+
+      const scanner = new Html5Qrcode("qr-reader");
+      state.qrScannerInstance = scanner;
+      state.isScanning = true;
+      render();
+
+      // Tahap 1: Coba kamera belakang dengan constraint { ideal: "environment" } (bebas OverconstrainedError)
+      try {
+        await scanner.start({ facingMode: { ideal: "environment" } }, scanConfig, onScanSuccess, () => {});
+        return;
+      } catch (err1) {}
+
+      // Tahap 2: Enumerasi daftar perangkat kamera & pilih kamera belakang terakhir
+      try {
+        const cameras = await Html5Qrcode.getCameras();
+        if (cameras && cameras.length > 0) {
+          const backCam =
+            cameras.find((c) => /back|rear|environment|belakang/i.test(c.label || "")) ||
+            cameras[cameras.length - 1];
+          await scanner.start(backCam.id, scanConfig, onScanSuccess, () => {});
+          return;
+        }
+      } catch (err2) {}
+
+      // Tahap 3: Fallback ke kamera depan { facingMode: "user" }
+      try {
+        await scanner.start({ facingMode: "user" }, scanConfig, onScanSuccess, () => {});
+        return;
+      } catch (err3) {}
+
+      // Jika semua mode live stream diblokir oleh sandbox iframe / WebView dalam aplikasi
+      try {
+        scanner.clear();
+      } catch (e) {}
+      state.qrScannerInstance = null;
+      state.isScanning = false;
+      state.cameraBlockedInfo =
+        "Live stream kamera diblokir oleh browser / WebView dalam aplikasi ini. Tekan tombol '📷 Foto / Scan Gambar QR' di atas untuk langsung membuka kamera HP atau pilih foto QR pelanggan (atau buka website ini langsung di Chrome / layar utama PWA).";
+      showToast("Live kamera diblokir WebView. Gunakan '📷 Foto / Scan Gambar QR'.", "promo");
+      render();
+    }
+
+    async function stopQrScanner() {
+      if (state.qrScannerInstance) {
+        try {
+          await state.qrScannerInstance.stop();
+        } catch (e) {}
+        try {
+          state.qrScannerInstance.clear();
+        } catch (e) {}
+        state.qrScannerInstance = null;
+      }
+      state.isScanning = false;
+    }
+
+    function triggerQrImagePicker() {
+      const input = document.getElementById("qr-file-input");
+      if (!input) return;
+      input.value = "";
+      input.click();
+    }
+
+    async function handleQrImageFile(event) {
+      const file = event.target?.files?.[0];
+      if (!file) return;
+
+      if (state.isScanning) {
+        await stopQrScanner();
+      }
+
+      showToast("Membaca kode QR dari gambar...", "promo");
+      let decodedText = "";
+
+      // Metode A: Decode gambar menggunakan Html5Qrcode.scanFile
+      if (typeof Html5Qrcode !== "undefined") {
+        try {
+          const fileScanner = new Html5Qrcode("qr-reader");
+          decodedText = await fileScanner.scanFile(file, false);
+          try {
+            fileScanner.clear();
+          } catch (e) {}
+        } catch (err) {}
+      }
+
+      // Metode B: Fallback Native BarcodeDetector API jika tersedia di browser
+      if (!decodedText && "BarcodeDetector" in window) {
+        try {
+          const detector = new BarcodeDetector({ formats: ["qr_code"] });
+          const bitmap = await createImageBitmap(file);
+          const barcodes = await detector.detect(bitmap);
+          if (barcodes && barcodes.length > 0 && barcodes[0].rawValue) {
+            decodedText = barcodes[0].rawValue;
+          }
+        } catch (err) {}
+      }
+
+      if (!decodedText) {
+        showToast("QR Code tidak terbaca jelas pada foto. Pastikan QR berada di tengah dan terang.", "error");
+        return;
+      }
+
+      state.cameraBlockedInfo = "";
+      const memberId = extractMemberIdFromQr(decodedText);
+      await lookupCustomer(memberId);
+    }
+
+    // =========================================================================
+    // 6. AKSI KASIR & ADMIN
+    // =========================================================================
+    async function handleCashierLogin(e) {
+      e.preventDefault();
+      const name = document.getElementById("modal-cashier-name").value.trim() || "Kasir";
+      const pin = document.getElementById("modal-cashier-pin").value.trim();
+
+      if (IS_PREVIEW) {
+        if (pin !== state.config.cashier_pin) {
+          showToast("PIN Kasir salah! (Demo: 1234)", "error");
+          return;
+        }
+        closeModal();
+        state.cashierName = name;
+        state.view = "cashier";
+        state.tab = "scan";
+        state.scannedMember = null;
+        state.cameraBlockedInfo = "";
+        showToast(`Selamat bertugas, Kasir ${name}!`);
+        render();
+        return;
+      }
+
+      try {
+        const snap = await getDoc(doc(fbDb, "settings", "config"));
+        const validPin = snap.exists() && snap.data().cashier_pin ? String(snap.data().cashier_pin) : defaultConfig.cashier_pin;
+        if (pin !== validPin) {
+          showToast("PIN Kasir tidak valid!", "error");
+          return;
+        }
+        closeModal();
+        state.cashierName = name;
+        state.view = "cashier";
+        state.tab = "scan";
+        state.scannedMember = null;
+        state.cameraBlockedInfo = "";
+        showToast(`Selamat bertugas, Kasir ${name}!`);
+        render();
+      } catch (err) {
+        showToast("Gagal memvalidasi PIN Kasir: " + err.message, "error");
+      }
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById("modal-admin-email").value.trim();
+      const password = document.getElementById("modal-admin-pass").value;
+
+      if (IS_PREVIEW) {
+        if (email === "admin@kopipinggirjalan.id" && password === "admin123") {
+          closeModal();
+          state.adminUser = { email, uid: "preview-admin" };
+          state.view = "admin";
+          state.tab = "overview";
+          showToast("Masuk ke Dashboard Pemilik Usaha");
+          render();
+        } else {
+          showToast("Email/Password demo salah.", "error");
+        }
+        return;
+      }
+
+      try {
+        const cred = await signInWithEmailAndPassword(fbAuth, email, password);
+        closeModal();
+        state.adminUser = { email: cred.user.email, uid: cred.user.uid };
+        state.view = "admin";
+        state.tab = "overview";
+        showToast("Login Admin berhasil!");
+        render();
+      } catch (err) {
+        showToast("Login Admin gagal: " + err.message, "error");
+      }
+    }
+
+    async function lookupCustomer(rawQuery) {
+      const cleaned = extractMemberIdFromQr(rawQuery);
+      const wa = normalizeWa(cleaned);
+      const lowerQuery = String(rawQuery || "").trim().toLowerCase();
+
+      if (!cleaned && !lowerQuery) {
+        showToast("Masukkan Nomor WhatsApp, Nama pelanggan, atau pindai QR Code.", "error");
+        return;
+      }
+
+      if (IS_PREVIEW) {
+        const found = state.members.find(
+          (m) =>
+            (wa && m.member_id === wa) ||
+            (cleaned && m.member_id === cleaned) ||
+            (lowerQuery && m.name.toLowerCase().includes(lowerQuery))
+        );
+        if (!found) {
+          showToast(`Pelanggan (${cleaned || lowerQuery}) belum terdaftar sebagai member.`, "error");
+          return;
+        }
+        state.scannedMember = { ...found };
+        showToast(`Kartu ditemukan: ${found.name}`);
+        render();
+        return;
+      }
+
+      try {
+        if (wa.length >= 8) {
+          const snap = await getDoc(doc(fbDb, "members", wa));
+          if (snap.exists()) {
+            state.scannedMember = { member_id: wa, ...snap.data() };
+            showToast(`Kartu ditemukan: ${state.scannedMember.name}`);
+            render();
+            return;
+          }
+        }
+        const byName = state.members.find(
+          (m) =>
+            (wa && m.member_id.includes(wa)) ||
+            (lowerQuery && m.name && m.name.toLowerCase().includes(lowerQuery))
+        );
+        if (byName) {
+          state.scannedMember = { ...byName };
+          showToast(`Kartu ditemukan: ${byName.name}`);
+          render();
+          return;
+        }
+        showToast("Pelanggan tidak ditemukan di database.", "error");
+      } catch (err) {
+        showToast("Gagal mencari member: " + err.message, "error");
+      }
+    }
+
+    function openAddStampConfirm() {
+      const m = state.scannedMember;
+      if (!m) return;
+      const target = Number(state.config.target_stamps) || 8;
+      if ((Number(m.stamps) || 0) >= target) {
+        showToast("Stempel sudah penuh! Silakan Tukar Hadiah.", "error");
+        return;
+      }
+
+      openModal(`
+        <div class="text-center">
+          <div class="w-14 h-14 rounded-2xl bg-orange-100 text-orange-600 flex items-center justify-center mx-auto mb-3">
+            ${coffeeCupSvg("w-8 h-8", true)}
+          </div>
+          <h3 class="text-lg font-extrabold text-[#2C1810]">Konfirmasi Tambah Stempel</h3>
+          <p class="text-xs text-stone-600 mt-1">Pastikan transaksi valid (anti-double scan) untuk:</p>
+          <div class="my-4 p-4 rounded-2xl bg-orange-50/70 border border-orange-200">
+            <p class="font-extrabold text-base text-[#2C1810]">${esc(m.name)}</p>
+            <p class="text-xs text-stone-500">${esc(m.member_id)}</p>
+            <p class="mt-2 text-xs font-extrabold text-orange-600">
+              Stempel: ${m.stamps}/${target} &rarr; ${Number(m.stamps) + 1}/${target}
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="window.kpjCloseModal()" class="py-3 rounded-xl bg-stone-100 text-stone-700 font-bold text-sm">Batal</button>
+            <button onclick="window.kpjExecuteAddStamp()" class="py-3 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-lg shadow-orange-600/25">
+              Ya, +1 Stempel
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function executeAddStamp() {
+      closeModal();
+      const m = state.scannedMember;
+      if (!m) return;
+      const target = Number(state.config.target_stamps) || 8;
+      const nextStamps = Math.min(target, (Number(m.stamps) || 0) + 1);
+
+      if (IS_PREVIEW) {
+        const idx = state.members.findIndex((item) => item.member_id === m.member_id);
+        if (idx !== -1) {
+          state.members[idx].stamps = nextStamps;
+          state.members[idx].last_visit = new Date().toISOString();
+          state.scannedMember = { ...state.members[idx] };
+        }
+        state.transactions.unshift({
+          tx_id: "tx-" + Date.now(),
+          member_id: m.member_id,
+          member_name: m.name,
+          cashier_name: state.cashierName || "Kasir",
+          type: "STAMP",
+          amount: 1,
+          created_at: new Date().toISOString()
+        });
+        showToast(`+1 Stempel berhasil untuk ${m.name} (${nextStamps}/${target})`);
+        render();
+        return;
+      }
+
+      try {
+        await updateDoc(doc(fbDb, "members", m.member_id), {
+          stamps: nextStamps,
+          last_visit: serverTimestamp()
+        });
+        await addDoc(collection(fbDb, "transactions"), {
+          member_id: m.member_id,
+          member_name: m.name,
+          cashier_name: state.cashierName || "Kasir",
+          type: "STAMP",
+          amount: 1,
+          created_at: serverTimestamp()
+        });
+        state.scannedMember.stamps = nextStamps;
+        showToast(`+1 Stempel berhasil untuk ${m.name} (${nextStamps}/${target})`);
+        render();
+      } catch (err) {
+        showToast("Gagal menambahkan stempel: " + err.message, "error");
+      }
+    }
+
+    function openRedeemConfirm() {
+      const m = state.scannedMember;
+      if (!m) return;
+      const target = Number(state.config.target_stamps) || 8;
+      if ((Number(m.stamps) || 0) < target) return;
+
+      openModal(`
+        <div class="text-center">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-3">
+            ${giftIconSvg("w-8 h-8")}
+          </div>
+          <h3 class="text-lg font-extrabold text-[#2C1810]">Konfirmasi Tukar Hadiah</h3>
+          <p class="text-xs text-stone-600 mt-1">
+            Serahkan hadiah <strong>${esc(state.config.reward_title)}</strong> kepada <strong>${esc(m.name)}</strong>?
+          </p>
+          <p class="text-xs text-stone-500 mt-3 bg-stone-50 p-3 rounded-xl border border-stone-200">
+            Stempel akan otomatis direset kembali menjadi <strong>0/${target}</strong>.
+          </p>
+          <div class="grid grid-cols-2 gap-2.5 mt-5">
+            <button onclick="window.kpjCloseModal()" class="py-3 rounded-xl bg-stone-100 text-stone-700 font-bold text-sm">Batal</button>
+            <button onclick="window.kpjExecuteRedeem()" class="py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-lg shadow-emerald-600/25">
+              Tukar Hadiah
+            </button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function executeRedeem() {
+      closeModal();
+      const m = state.scannedMember;
+      if (!m) return;
+      const target = Number(state.config.target_stamps) || 8;
+      const nextClaimed = (Number(m.total_redeemed) || 0) + 1;
+
+      if (IS_PREVIEW) {
+        const idx = state.members.findIndex((item) => item.member_id === m.member_id);
+        if (idx !== -1) {
+          state.members[idx].stamps = 0;
+          state.members[idx].total_redeemed = nextClaimed;
+          state.members[idx].last_visit = new Date().toISOString();
+          state.scannedMember = { ...state.members[idx] };
+        }
+        state.transactions.unshift({
+          tx_id: "tx-" + Date.now(),
+          member_id: m.member_id,
+          member_name: m.name,
+          cashier_name: state.cashierName || "Kasir",
+          type: "REDEEM",
+          amount: target,
+          created_at: new Date().toISOString()
+        });
+        showToast(`Hadiah "${state.config.reward_title}" berhasil diklaim oleh ${m.name}!`);
+        render();
+        return;
+      }
+
+      try {
+        await updateDoc(doc(fbDb, "members", m.member_id), {
+          stamps: 0,
+          total_redeemed: nextClaimed,
+          last_visit: serverTimestamp()
+        });
+        await addDoc(collection(fbDb, "transactions"), {
+          member_id: m.member_id,
+          member_name: m.name,
+          cashier_name: state.cashierName || "Kasir",
+          type: "REDEEM",
+          amount: target,
+          created_at: serverTimestamp()
+        });
+        state.scannedMember.stamps = 0;
+        state.scannedMember.total_redeemed = nextClaimed;
+        showToast(`Hadiah "${state.config.reward_title}" berhasil ditukar!`);
+        render();
+      } catch (err) {
+        showToast("Gagal menukar hadiah: " + err.message, "error");
+      }
+    }
+
+    // Admin Actions
+    function confirmDeleteMember(memberId, memberName) {
+      openModal(`
+        <div class="text-center">
+          <div class="w-14 h-14 rounded-2xl bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-3 text-2xl">🗑️</div>
+          <h3 class="text-lg font-extrabold text-[#2C1810]">Hapus Pelanggan?</h3>
+          <p class="text-xs text-stone-600 mt-1">
+            Data kartu stempel milik <strong>${esc(memberName)}</strong> (${esc(memberId)}) akan dihapus permanen.
+          </p>
+          <div class="grid grid-cols-2 gap-2.5 mt-5">
+            <button onclick="window.kpjCloseModal()" class="py-3 rounded-xl bg-stone-100 text-stone-700 font-bold text-sm">Batal</button>
+            <button onclick="window.kpjExecuteDeleteMember('${esc(memberId)}')" class="py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm">Ya, Hapus</button>
+          </div>
+        </div>
+      `);
+    }
+
+    async function executeDeleteMember(memberId) {
+      closeModal();
+      if (IS_PREVIEW) {
+        state.members = state.members.filter((m) => m.member_id !== memberId);
+        showToast("Data pelanggan berhasil dihapus.");
+        render();
+        return;
+      }
+
+      try {
+        await deleteDoc(doc(fbDb, "members", memberId));
+        showToast("Pelanggan berhasil dihapus dari Firestore.");
+      } catch (err) {
+        showToast("Gagal menghapus pelanggan: " + err.message, "error");
+      }
+    }
+
+    async function saveStoreSettings(e) {
+      e.preventDefault();
+      const brand_name = document.getElementById("set-brand-name").value.trim() || "Kopi Pinggir Jalan";
+      const logo_url = document.getElementById("set-logo-url").value.trim();
+      const target_stamps = Math.min(16, Math.max(3, Number(document.getElementById("set-target-stamps").value) || 8));
+      const reward_title = document.getElementById("set-reward-title").value.trim() || "Kopi Susu Gratis";
+      const cashier_pin = document.getElementById("set-cashier-pin").value.trim() || "1234";
+      const reminder_days_inactive = Math.max(1, Number(document.getElementById("set-inactive-days").value) || 7);
+
+      const payload = {
+        ...state.config,
+        brand_name,
+        logo_url,
+        target_stamps,
+        reward_title,
+        cashier_pin,
+        reminder_days_inactive
+      };
+
+      if (IS_PREVIEW) {
+        state.config = payload;
+        showToast("Pengaturan toko & logo berhasil diperbarui!");
+        render();
+        return;
+      }
+
+      try {
+        await setDoc(doc(fbDb, "settings", "config"), payload, { merge: true });
+        showToast("Pengaturan toko berhasil disimpan ke Firestore!");
+      } catch (err) {
+        showToast("Gagal menyimpan pengaturan: " + err.message, "error");
+      }
+    }
+
+    function handleLogoFileUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const maxDim = 160;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxDim) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else if (h >= w && h > maxDim) {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, w, h);
+          const compressedDataUrl = canvas.toDataURL("image/png", 0.88);
+          state.config.logo_url = compressedDataUrl;
+          const inputEl = document.getElementById("set-logo-url");
+          if (inputEl) inputEl.value = compressedDataUrl;
+          showToast("Logo siap! Klik 'Simpan Pengaturan Toko' untuk menyimpan permanen.");
+          render();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function sendPromoBroadcast(e) {
+      e.preventDefault();
+      const title = document.getElementById("promo-title").value.trim();
+      const body = document.getElementById("promo-body").value.trim();
+      const target_type = document.getElementById("promo-target").value;
+
+      if (!title || !body) {
+        showToast("Judul dan isi pesan promo wajib diisi.", "error");
+        return;
+      }
+
+      const targetStamps = Number(state.config.target_stamps) || 8;
+      const inactiveDays = Number(state.config.reminder_days_inactive) || 7;
+
+      const matchedMembers = state.members.filter((m) => {
+        if (target_type === "NEAR_REWARD") {
+          const rem = targetStamps - (Number(m.stamps) || 0);
+          return rem > 0 && rem <= 2;
+        }
+        if (target_type === "INACTIVE") {
+          return getDaysInactive(m.last_visit) >= inactiveDays;
+        }
+        return true;
+      });
+
+      if (IS_PREVIEW) {
+        state.notifications.unshift({
+          notif_id: "notif-" + Date.now(),
+          title,
+          body,
+          target_type,
+          target_member_id: "",
+          sent_count: matchedMembers.length,
+          created_at: new Date().toISOString()
+        });
+        await showSystemPushNotification(title, body);
+        render();
+        return;
+      }
+
+      try {
+        await addDoc(collection(fbDb, "notifications"), {
+          title,
+          body,
+          target_type,
+          target_member_id: "",
+          sent_count: matchedMembers.length,
+          created_at: serverTimestamp()
+        });
+        showToast(`Broadcast promo terkirim ke ${matchedMembers.length} target pelanggan!`);
+        render();
+      } catch (err) {
+        showToast("Gagal mengirim broadcast: " + err.message, "error");
+      }
+    }
+
+    async function saveReminderRules(e) {
+      e.preventDefault();
+      const reminder_near_reward = document.getElementById("auto-near-reward").checked;
+      const reminder_days_inactive = Math.max(1, Number(document.getElementById("auto-inactive-days").value) || 7);
+
+      const updated = {
+        ...state.config,
+        reminder_near_reward,
+        reminder_days_inactive
+      };
+
+      if (IS_PREVIEW) {
+        state.config = updated;
+        showToast("Aturan pengingat otomatis berhasil disimpan!");
+        render();
+        return;
+      }
+
+      try {
+        await setDoc(doc(fbDb, "settings", "config"), updated, { merge: true });
+        showToast("Aturan pengingat otomatis tersimpan!");
+      } catch (err) {
+        showToast("Gagal menyimpan aturan: " + err.message, "error");
+      }
+    }
+
+    async function runManualReminderSweep() {
+      const targetStamps = Number(state.config.target_stamps) || 8;
+      const inactiveDays = Number(state.config.reminder_days_inactive) || 7;
+      const checkNear = Boolean(state.config.reminder_near_reward);
+
+      const queueList = [];
+      for (const m of state.members) {
+        const rem = targetStamps - (Number(m.stamps) || 0);
+        const days = getDaysInactive(m.last_visit);
+
+        if (checkNear && rem > 0 && rem <= 2) {
+          queueList.push({
+            member: m,
+            target_type: "NEAR_REWARD",
+            title: `Tinggal ${rem} Stempel Lagi, ${m.name}! ☕`,
+            body: `Kartu stempel ${state.config.brand_name} kamu sudah ${m.stamps}/${targetStamps}. Mampir hari ini untuk klaim ${state.config.reward_title}!`
+          });
+        } else if (days >= inactiveDays) {
+          queueList.push({
+            member: m,
+            target_type: "INACTIVE",
+            title: `Kangen Ngopi Bareng, ${m.name}? ✨`,
+            body: `Sudah ${days} hari belum mampir ke ${state.config.brand_name}. Kartu stempelmu (${m.stamps}/${targetStamps}) masih aman menunggumu!`
+          });
+        }
+      }
+
+      if (queueList.length === 0) {
+        showToast("Tidak ada pelanggan yang memenuhi kriteria pengingat saat ini.");
+        return;
+      }
+
+      if (IS_PREVIEW) {
+        for (const q of queueList) {
+          state.notifications.unshift({
+            notif_id: "auto-" + Date.now() + "-" + q.member.member_id,
+            title: q.title,
+            body: q.body,
+            target_type: q.target_type,
+            target_member_id: q.member.member_id,
+            sent_count: 1,
+            created_at: new Date().toISOString()
+          });
+          q.member.last_reminded_at = new Date().toISOString();
+        }
+        await showSystemPushNotification(queueList[0].title, queueList[0].body);
+        showToast(`${queueList.length} pengingat otomatis berhasil dikirim!`);
+        render();
+        return;
+      }
+
+      try {
+        for (const q of queueList) {
+          await addDoc(collection(fbDb, "notifications"), {
+            title: q.title,
+            body: q.body,
+            target_type: q.target_type,
+            target_member_id: q.member.member_id,
+            sent_count: 1,
+            created_at: serverTimestamp()
+          });
+          await updateDoc(doc(fbDb, "members", q.member.member_id), {
+            last_reminded_at: serverTimestamp()
+          });
+        }
+        showToast(`${queueList.length} notifikasi pengingat otomatis berhasil dikirim!`);
+      } catch (err) {
+        showToast("Gagal menjalankan pengingat: " + err.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // 7. TAMPILAN UI (LANDING BERSIH PELANGGAN, MEMBER, KASIR, ADMIN)
+    // =========================================================================
+    function renderCleanCustomerLanding() {
+      const target = Number(state.config.target_stamps) || 8;
+      const sampleFilled = Math.min(4, target);
+
+      let previewSlots = "";
+      for (let i = 1; i <= target; i++) {
+        const filled = i <= sampleFilled;
+        const isLast = i === target;
+        previewSlots += filled
+          ? `<div class="stamp-filled aspect-square rounded-full flex items-center justify-center text-amber-400">
+               ${isLast ? giftIconSvg("w-5 h-5") : coffeeCupSvg("w-5 h-5", true)}
+             </div>`
+          : `<div class="stamp-empty aspect-square rounded-full flex items-center justify-center text-[#2C1810]/45">
+               ${isLast ? giftIconSvg("w-5 h-5") : coffeeCupSvg("w-5 h-5", false)}
+             </div>`;
+      }
+
+      const colsClass = target <= 6 ? "grid-cols-3" : target <= 8 ? "grid-cols-4" : "grid-cols-5";
+
+      return `
+        <div class="min-h-screen flex flex-col justify-center px-4 py-8 sm:py-12 max-w-4xl mx-auto">
+          <!-- Header Brand Bersih (Logo 5x Tap Rahasia) -->
+          <div class="flex flex-col items-center text-center mb-7">
+            <div class="mb-3">
+              ${renderInteractiveLogo("w-16 h-16", "w-8 h-8")}
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 text-orange-600 text-xs font-extrabold border border-orange-200/80 mb-2">
+              Digital Member Wallet
+            </span>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#2C1810] tracking-tight">
+              ${esc(state.config.brand_name)}
+            </h1>
+            <p class="text-xs sm:text-sm text-stone-500 mt-1.5 max-w-md leading-relaxed">
+              Kumpulkan stempel kopi digital setiap pembelian dan tukarkan dengan <strong>${esc(state.config.reward_title)}</strong>.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+            <!-- Pratinjau Visual Kartu Wallet -->
+            <div class="max-w-sm w-full mx-auto">
+              <div class="flex items-center justify-between px-1 mb-2">
+                <span class="text-sm font-extrabold text-[#2C1810]">Wallet</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">
+                  ✓ Siap Disimpan
+                </span>
+              </div>
+
+              <div class="wallet-card-bg rounded-[28px] p-5 text-[#2C1810] relative overflow-hidden">
+                <div class="flex items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    ${renderInteractiveLogo("w-11 h-11", "w-5 h-5")}
+                    <span class="font-extrabold text-base text-[#2C1810] truncate">${esc(state.config.brand_name)}</span>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <span class="block text-[10px] font-extrabold uppercase text-[#2C1810]/75">Stempel</span>
+                    <span class="text-xl font-extrabold text-[#2C1810] leading-none">${sampleFilled}/${target}</span>
+                  </div>
+                </div>
+
+                <div class="grid ${colsClass} gap-2.5 my-5">
+                  ${previewSlots}
+                </div>
+
+                <div class="flex items-end justify-between gap-2 pt-2 border-t border-[#2C1810]/15 text-xs">
+                  <div>
+                    <span class="block text-[10px] font-bold text-[#2C1810]/75">Hadiah</span>
+                    <span class="font-extrabold text-[#2C1810]">${esc(state.config.reward_title)}</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="block text-[10px] font-bold text-[#2C1810]/75">Sisa</span>
+                    <span class="font-extrabold text-[#2C1810]">${Math.max(0, target - sampleFilled)} stempel lagi</span>
+                  </div>
+                </div>
+
+                <div class="mt-4 bg-white rounded-2xl p-3 text-center shadow-md">
+                  <div class="w-16 h-16 mx-auto rounded-lg bg-stone-100 flex items-center justify-center text-[#2C1810] font-mono text-[10px] font-bold border border-stone-200">
+                    QR MEMBER
+                  </div>
+                  <p class="mt-1.5 text-[11px] font-bold text-stone-600">Tunjukkan ke kasir</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Masuk / Daftar Pelanggan -->
+            <div class="glass-panel rounded-3xl p-6 sm:p-7 max-w-md w-full mx-auto">
+              <h2 class="text-lg font-extrabold text-[#2C1810]">Buka Kartu Stempel Kamu</h2>
+              <p class="text-xs text-stone-500 mt-1 leading-relaxed">
+                Cukup masukkan Nama Lengkap dan Nomor WhatsApp — tanpa perlu membuat password atau download aplikasi.
+              </p>
+
+              <form onsubmit="window.kpjCustomerLogin(event)" class="mt-5 space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-[#2C1810] mb-1.5">Nama Lengkap</label>
+                  <input id="cust-name" type="text" required placeholder="Contoh: Rina" class="w-full px-4 py-3 rounded-2xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-orange-500 transition" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#2C1810] mb-1.5">Nomor WhatsApp</label>
+                  <input id="cust-wa" type="tel" required placeholder="Contoh: 081234567890" class="w-full px-4 py-3 rounded-2xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-orange-500 transition" />
+                </div>
+                <button type="submit" class="w-full py-3.5 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-sm shadow-lg shadow-orange-600/30 transition">
+                  Lihat / Buat Kartu Stempel
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRoleShell(roleTitle, menuItems, innerHtml, exitLabel = "Keluar Akun") {
+      const desktopLinks = menuItems
+        .map(
+          (item) => `
+          <button onclick="window.kpjSetTab('${item.id}')" class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-sm font-bold transition ${
+            state.tab === item.id
+              ? "bg-orange-600 text-white shadow-md shadow-orange-600/25"
+              : "text-stone-600 hover:bg-orange-50"
+          }">
+            <span class="text-lg">${item.icon}</span>
+            <span>${item.label}</span>
+          </button>
+        `
+        )
+        .join("");
+
+      const mobileLinks = menuItems
+        .map(
+          (item) => `
+          <button onclick="window.kpjSetTab('${item.id}')" class="flex-1 flex flex-col items-center justify-center py-2 px-1 rounded-2xl transition ${
+            state.tab === item.id
+              ? "text-orange-600 font-extrabold bg-orange-50"
+              : "text-stone-500 font-semibold"
+          }">
+            <span class="text-lg leading-none mb-1">${item.icon}</span>
+            <span class="text-[11px] leading-tight">${item.short || item.label}</span>
+          </button>
+        `
+        )
+        .join("");
+
+      return `
+        <div class="min-h-screen">
+          <!-- Fixed Left Sidebar (Desktop/Laptop) -->
+          <aside class="desktop-sidebar glass-nav border-r flex-col justify-between p-5">
+            <div>
+              <div class="flex items-center gap-3 pb-5 border-b border-stone-200/80">
+                ${renderInteractiveLogo("w-11 h-11", "w-5 h-5")}
+                <div class="min-w-0">
+                  <h2 class="font-extrabold text-sm text-[#2C1810] truncate">${esc(state.config.brand_name)}</h2>
+                  <span class="inline-block text-[11px] font-bold text-orange-600">${esc(roleTitle)}</span>
+                </div>
+              </div>
+              <nav class="mt-5 space-y-2">${desktopLinks}</nav>
+            </div>
+            <button onclick="window.kpjExitRole()" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition">
+              <span>↩</span> ${esc(exitLabel)}
+            </button>
+          </aside>
+
+          <!-- Top Header Mobile -->
+          <header class="md:hidden glass-nav border-b px-4 py-3 flex items-center justify-between sticky top-0 z-30">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${renderInteractiveLogo("w-9 h-9", "w-4 h-4")}
+              <div class="min-w-0">
+                <h2 class="font-extrabold text-sm text-[#2C1810] truncate">${esc(state.config.brand_name)}</h2>
+                <span class="block text-[11px] font-bold text-orange-600">${esc(roleTitle)}</span>
+              </div>
+            </div>
+            <button onclick="window.kpjExitRole()" class="px-3 py-1.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-bold">
+              Keluar
+            </button>
+          </header>
+
+          <!-- Main Content Stage -->
+          <main class="main-stage px-4 py-6 max-w-5xl mx-auto">
+            ${innerHtml}
+          </main>
+
+          <!-- Floating Bottom Navigation Bar (Mobile) -->
+          <nav class="mobile-bottom-nav fixed bottom-3 left-3 right-3 z-40 glass-nav border rounded-3xl p-1.5 shadow-xl gap-1">
+            ${mobileLinks}
+          </nav>
+        </div>
+      `;
+    }
+
+    function renderActiveMemberCard(m) {
+      const target = Number(state.config.target_stamps) || 8;
+      const current = Math.min(target, Number(m.stamps) || 0);
+      const remaining = Math.max(0, target - current);
+      const isReady = current >= target;
+
+      let slotsHtml = "";
+      for (let i = 1; i <= target; i++) {
+        const filled = i <= current;
+        const isLast = i === target;
+        slotsHtml += filled
+          ? `<div class="stamp-filled aspect-square rounded-full flex items-center justify-center text-amber-400">
+               ${isLast ? giftIconSvg("w-6 h-6 sm:w-7 sm:h-7") : coffeeCupSvg("w-6 h-6 sm:w-7 sm:h-7", true)}
+             </div>`
+          : `<div class="stamp-empty aspect-square rounded-full flex items-center justify-center text-[#2C1810]/45">
+               ${isLast ? giftIconSvg("w-6 h-6 sm:w-7 sm:h-7") : coffeeCupSvg("w-6 h-6 sm:w-7 sm:h-7", false)}
+             </div>`;
+      }
+
+      const colsClass = target <= 6 ? "grid-cols-3" : target <= 8 ? "grid-cols-4" : "grid-cols-5";
+
+      return `
+        <div class="max-w-md mx-auto">
+          <div class="flex items-center justify-between gap-2 mb-3 px-1">
+            <div>
+              <h2 class="text-xl font-extrabold text-[#2C1810]">Wallet</h2>
+              <p class="text-xs text-stone-500">Halo, <strong>${esc(m.name)}</strong> (${esc(m.member_id)})</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">
+              <span>✓</span> Tersimpan
+            </span>
+          </div>
+
+          <div class="wallet-card-bg rounded-[30px] p-5 sm:p-6 text-[#2C1810] relative overflow-hidden">
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                ${renderInteractiveLogo("w-12 h-12", "w-6 h-6")}
+                <h3 class="font-extrabold text-lg text-[#2C1810] leading-tight truncate">
+                  ${esc(state.config.brand_name)}
+                </h3>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="block text-[11px] font-extrabold text-[#2C1810]/80">Stempel</span>
+                <span class="text-2xl sm:text-3xl font-extrabold text-[#2C1810] leading-none">${current}/${target}</span>
+              </div>
+            </div>
+
+            <div class="grid ${colsClass} gap-3 sm:gap-3.5 my-6">
+              ${slotsHtml}
+            </div>
+
+            <div class="flex items-end justify-between gap-3 pt-2.5 border-t border-[#2C1810]/15">
+              <div>
+                <span class="block text-[11px] font-bold text-[#2C1810]/80">Hadiah</span>
+                <span class="font-extrabold text-sm sm:text-base text-[#2C1810]">${esc(state.config.reward_title)}</span>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="block text-[11px] font-bold text-[#2C1810]/80">Sisa</span>
+                ${
+                  isReady
+                    ? `<span class="inline-block px-2.5 py-1 rounded-full espresso-surface text-amber-300 text-xs font-extrabold shadow">🎉 Siap Ditukar!</span>`
+                    : `<span class="font-extrabold text-sm sm:text-base text-[#2C1810]">${remaining} stempel lagi</span>`
+                }
+              </div>
+            </div>
+
+            <div class="mt-5 bg-white rounded-2xl p-4 text-center shadow-lg">
+              <canvas id="member-qr-canvas" width="144" height="144" class="mx-auto block rounded-lg"></canvas>
+              <p class="mt-2.5 text-xs font-bold text-stone-600">Tunjukkan ke kasir</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderMemberPortal() {
+      const m = state.currentMember;
+      if (!m) {
+        state.view = "landing";
+        return renderCleanCustomerLanding();
+      }
+
+      const menus = [
+        { id: "card", label: "Kartu Stempel", short: "Kartu", icon: "💳" },
+        { id: "inbox", label: "Promo & Riwayat", short: "Promo", icon: "🔔" }
+      ];
+
+      let content = "";
+      if (state.tab === "card") {
+        const hasGrantedPermission = "Notification" in window && Notification.permission === "granted";
+        const isBackgroundReady =
+          state.oneTapActivated || (hasGrantedPermission && Boolean(m.fcm_token && m.fcm_token.trim() !== ""));
+
+        content = `
+          ${renderActiveMemberCard(m)}
+
+          <!-- Satu Tombol Terpadu -->
+          <div class="max-w-md mx-auto mt-5">
+            ${
+              isBackgroundReady
+                ? `
+                <div class="w-full py-3.5 px-4 rounded-2xl bg-emerald-50 text-emerald-800 border border-emerald-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 text-center shadow-sm">
+                  <span>✓ Kartu Tersimpan & Pengingat Latar Belakang Aktif</span>
+                </div>
+              `
+                : `
+                <button onclick="window.kpjOneTapActivate()" class="w-full py-4 px-5 rounded-2xl espresso-surface hover:opacity-95 text-white shadow-lg shadow-[#2C1810]/20 transition flex flex-col items-center justify-center text-center">
+                  <span class="font-extrabold text-sm flex items-center gap-2">
+                    <span>🔔</span>
+                    <span>Aktifkan Pengingat & Pasang Kartu</span>
+                  </span>
+                  <span class="text-[11px] font-medium text-amber-200/90 mt-1">
+                    Sekali ketuk otomatis aktif di latar belakang & tersimpan di HP
+                  </span>
+                </button>
+              `
+            }
+          </div>
+        `;
+      } else {
+        const myTxs = state.transactions.filter((t) => t.member_id === m.member_id);
+        const myPromos = state.notifications.filter(
+          (n) => !n.target_member_id || n.target_member_id === m.member_id
+        );
+
+        content = `
+          <div class="max-w-2xl mx-auto space-y-6">
+            <section>
+              <h2 class="text-lg font-extrabold text-[#2C1810] mb-3 flex items-center gap-2">
+                <span>🎁</span> Promo & Pengingat untuk Kamu
+              </h2>
+              ${
+                myPromos.length === 0
+                  ? `<div class="glass-panel rounded-3xl p-8 text-center text-sm text-stone-500">Belum ada info promo masuk.</div>`
+                  : `<div class="space-y-3">
+                      ${myPromos
+                        .map(
+                          (p) => `
+                          <div class="glass-panel rounded-2xl p-4 border-l-4 border-l-orange-600">
+                            <div class="flex items-start justify-between gap-2">
+                              <h3 class="font-extrabold text-sm text-[#2C1810]">${esc(p.title)}</h3>
+                              <span class="text-[11px] text-stone-400 shrink-0">${formatDateId(p.created_at)}</span>
+                            </div>
+                            <p class="text-xs text-stone-600 mt-1.5 leading-relaxed">${esc(p.body)}</p>
+                          </div>
+                        `
+                        )
+                        .join("")}
+                    </div>`
+              }
+            </section>
+
+            <section>
+              <h2 class="text-lg font-extrabold text-[#2C1810] mb-3 flex items-center gap-2">
+                <span>☕</span> Riwayat Stempel & Hadiah
+              </h2>
+              ${
+                myTxs.length === 0
+                  ? `<div class="glass-panel rounded-3xl p-8 text-center text-sm text-stone-500">Belum ada riwayat transaksi stempel.</div>`
+                  : `<div class="glass-panel rounded-3xl divide-y divide-stone-100 overflow-hidden">
+                      ${myTxs
+                        .map(
+                          (tx) => `
+                          <div class="p-4 flex items-center justify-between gap-3">
+                            <div class="flex items-center gap-3">
+                              <div class="w-10 h-10 rounded-xl flex items-center justify-center font-bold ${
+                                tx.type === "REDEEM" ? "bg-emerald-100 text-emerald-700" : "bg-orange-100 text-orange-700"
+                              }">
+                                ${tx.type === "REDEEM" ? "🎁" : "☕"}
+                              </div>
+                              <div>
+                                <p class="font-bold text-sm text-[#2C1810]">
+                                  ${tx.type === "REDEEM" ? `Tukar Hadiah (${esc(state.config.reward_title)})` : `+${tx.amount} Stempel Kopi`}
+                                </p>
+                                <p class="text-[11px] text-stone-500">${formatDateId(tx.created_at)}</p>
+                              </div>
+                            </div>
+                            <span class="text-xs font-extrabold px-2.5 py-1 rounded-full ${
+                              tx.type === "REDEEM" ? "bg-emerald-50 text-emerald-700" : "bg-orange-50 text-orange-700"
+                            }">
+                              ${tx.type === "REDEEM" ? "REDEEM" : "+1"}
+                            </span>
+                          </div>
+                        `
+                        )
+                        .join("")}
+                    </div>`
+              }
+            </section>
+          </div>
+        `;
+      }
+
+      return renderRoleShell(`Member: ${m.name}`, menus, content, "Keluar Akun");
+    }
+
+    function renderCashierPortal() {
+      const menus = [
+        { id: "scan", label: "Scan QR", short: "Scan QR", icon: "📷" },
+        { id: "logs", label: "Riwayat", short: "Riwayat", icon: "🧾" }
+      ];
+
+      let content = "";
+      if (state.tab === "scan") {
+        const sm = state.scannedMember;
+        const target = Number(state.config.target_stamps) || 8;
+        const canRedeem = sm && (Number(sm.stamps) || 0) >= target;
+
+        let miniSlots = "";
+        if (sm) {
+          for (let i = 1; i <= target; i++) {
+            const filled = i <= (Number(sm.stamps) || 0);
+            miniSlots += `<div class="w-7 h-7 rounded-full flex items-center justify-center text-xs ${
+              filled ? "espresso-surface text-amber-400" : "bg-orange-100/70 text-[#2C1810]/35 border border-dashed border-orange-300"
+            }">${i === target ? "🎁" : "☕"}</div>`;
+          }
+        }
+
+        content = `
+          <div class="max-w-xl mx-auto space-y-5">
+            <div class="glass-panel rounded-3xl p-5">
+              <div class="mb-3">
+                <h2 class="text-base font-extrabold text-[#2C1810]">Pemindai QR Pelanggan</h2>
+                <p class="text-xs text-stone-500">Pindai langsung dengan kamera live, foto QR, atau cari Nomor WhatsApp</p>
+              </div>
+
+              <!-- Dua Tombol Pemindai Anti-Gagal -->
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                <button type="button" onclick="window.kpjToggleScanner()" class="py-3 px-4 rounded-2xl font-extrabold text-xs transition flex items-center justify-center gap-2 ${
+                  state.isScanning
+                    ? "bg-red-600 text-white shadow-md shadow-red-600/20"
+                    : "espresso-surface text-white hover:opacity-95 shadow-md shadow-[#2C1810]/15"
+                }">
+                  <span>${state.isScanning ? "⏹" : "🎥"}</span>
+                  <span>${state.isScanning ? "Stop Kamera Live" : "Mulai Kamera"}</span>
+                </button>
+
+                <button type="button" onclick="window.kpjTriggerQrImage()" class="py-3 px-4 rounded-2xl bg-orange-600 hover:bg-orange-700 text-white font-extrabold text-xs shadow-md shadow-orange-600/25 transition flex items-center justify-center gap-2">
+                  <span>📷</span>
+                  <span>Foto / Scan Gambar QR</span>
+                </button>
+              </div>
+
+              ${
+                state.cameraBlockedInfo
+                  ? `
+                  <div class="mb-3 p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-950 leading-relaxed">
+                    <p class="font-extrabold flex items-center gap-1.5"><span>💡</span> Mode Pemindai Alternatif Siap Digunakan</p>
+                    <p class="mt-1 text-amber-900">${esc(state.cameraBlockedInfo)}</p>
+                  </div>
+                `
+                  : ""
+              }
+
+              <div id="qr-reader" class="w-full bg-stone-950/5 rounded-2xl overflow-hidden ${state.isScanning ? "min-h-[260px] mb-3" : ""}"></div>
+
+              <form onsubmit="window.kpjSearchWa(event)" class="pt-3 border-t border-stone-200/80 flex gap-2">
+                <input id="cashier-search-wa" type="text" placeholder="Cari Nomor WhatsApp atau Nama pelanggan..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-orange-500" />
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-xs shrink-0">
+                  Cari
+                </button>
+              </form>
+            </div>
+
+            ${
+              sm
+                ? `
+                <div class="glass-panel rounded-3xl p-6 border-2 border-orange-400">
+                  <div class="flex items-center justify-between gap-3">
+                    <div>
+                      <span class="text-xs font-extrabold text-orange-600">Kartu Terverifikasi</span>
+                      <h3 class="text-xl font-extrabold text-[#2C1810]">${esc(sm.name)}</h3>
+                      <p class="text-xs text-stone-500">${esc(sm.member_id)} &bull; Total Klaim: ${sm.total_redeemed || 0}x</p>
+                    </div>
+                    <div class="text-right bg-orange-50 px-4 py-2.5 rounded-2xl border border-orange-200">
+                      <span class="block text-[11px] font-bold text-orange-700">Stempel</span>
+                      <span class="text-2xl font-extrabold text-orange-600">${sm.stamps}/${target}</span>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap gap-1.5 mt-4 p-3 rounded-2xl bg-orange-50/60 border border-orange-100">
+                    ${miniSlots}
+                  </div>
+
+                  <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button onclick="window.kpjAskAddStamp()" ${canRedeem ? "disabled" : ""} class="py-3.5 px-4 rounded-2xl font-extrabold text-sm transition flex items-center justify-center gap-2 ${
+                      canRedeem
+                        ? "bg-stone-200 text-stone-400 cursor-not-allowed"
+                        : "bg-orange-600 hover:bg-orange-700 text-white shadow-lg shadow-orange-600/25"
+                    }">
+                      <span>☕</span> +1 Stempel
+                    </button>
+
+                    <button onclick="window.kpjAskRedeem()" ${!canRedeem ? "disabled" : ""} class="py-3.5 px-4 rounded-2xl font-extrabold text-sm transition flex items-center justify-center gap-2 ${
+                      canRedeem
+                        ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-600/25 animate-pulse"
+                        : "bg-stone-100 text-stone-400 cursor-not-allowed"
+                    }">
+                      <span>🎁</span> Tukar Hadiah (Redeem)
+                    </button>
+                  </div>
+                </div>
+              `
+                : `
+                <div class="glass-panel rounded-3xl p-8 text-center">
+                  <p class="text-sm font-bold text-[#2C1810]">Siap Memindai Kartu Pelanggan</p>
+                  <p class="text-xs text-stone-500 mt-1">Gunakan <strong>Mulai Kamera</strong>, <strong>Foto / Scan Gambar QR</strong>, atau cari Nomor WhatsApp pelanggan.</p>
+                </div>
+              `
+            }
+          </div>
+        `;
+      } else {
+        content = `
+          <div class="max-w-2xl mx-auto">
+            <h2 class="text-lg font-extrabold text-[#2C1810] mb-3">Riwayat Transaksi Kasir</h2>
+            ${
+              state.transactions.length === 0
+                ? `<div class="glass-panel rounded-3xl p-8 text-center text-sm text-stone-500">Belum ada transaksi tercatat.</div>`
+                : `<div class="glass-panel rounded-3xl divide-y divide-stone-100 overflow-hidden">
+                    ${state.transactions
+                      .map(
+                        (tx) => `
+                        <div class="p-4 flex items-center justify-between gap-3">
+                          <div>
+                            <p class="font-bold text-sm text-[#2C1810]">
+                              ${esc(tx.member_name)} <span class="text-xs font-normal text-stone-500">(${esc(tx.member_id)})</span>
+                            </p>
+                            <p class="text-xs text-stone-500 mt-0.5">
+                              ${tx.type === "REDEEM" ? "Penukaran Hadiah" : "Tambah +1 Stempel"} &bull; Kasir: ${esc(tx.cashier_name || "-")}
+                            </p>
+                            <p class="text-[11px] text-stone-400 mt-0.5">${formatDateId(tx.created_at)}</p>
+                          </div>
+                          <span class="px-3 py-1 rounded-full text-xs font-extrabold ${
+                            tx.type === "REDEEM" ? "bg-emerald-100 text-emerald-800" : "bg-orange-100 text-orange-800"
+                          }">
+                            ${tx.type === "REDEEM" ? "REDEEM" : "+1 STEMPEL"}
+                          </span>
+                        </div>
+                      `
+                      )
+                      .join("")}
+                  </div>`
+            }
+          </div>
+        `;
+      }
+
+      return renderRoleShell(`Kasir: ${state.cashierName}`, menus, content, "Keluar ke Halaman Pelanggan");
+    }
+
+    function renderAdminPortal() {
+      const menus = [
+        { id: "overview", label: "Ringkasan", short: "Ringkasan", icon: "📊" },
+        { id: "promo", label: "Promo & Pengingat", short: "Promo Push", icon: "📣" },
+        { id: "settings", label: "Pengaturan Toko", short: "Pengaturan", icon: "⚙️" }
+      ];
+
+      const target = Number(state.config.target_stamps) || 8;
+      let content = "";
+
+      if (state.tab === "overview") {
+        const totalMembers = state.members.length;
+        const totalStamps = state.members.reduce((sum, m) => sum + (Number(m.stamps) || 0), 0);
+        const totalRedeemed = state.members.reduce((sum, m) => sum + (Number(m.total_redeemed) || 0), 0);
+        const activePushCount = state.members.filter((m) => m.fcm_token && m.fcm_token.trim() !== "").length;
+
+        content = `
+          <div class="space-y-6">
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div class="glass-panel rounded-3xl p-5">
+                <span class="text-xs font-bold text-stone-500">Total Pelanggan</span>
+                <p class="text-3xl font-extrabold text-[#2C1810] mt-1">${totalMembers}</p>
+              </div>
+              <div class="glass-panel rounded-3xl p-5">
+                <span class="text-xs font-bold text-stone-500">Stempel Aktif</span>
+                <p class="text-3xl font-extrabold text-orange-600 mt-1">${totalStamps}</p>
+              </div>
+              <div class="glass-panel rounded-3xl p-5">
+                <span class="text-xs font-bold text-stone-500">Hadiah Diklaim</span>
+                <p class="text-3xl font-extrabold text-emerald-600 mt-1">${totalRedeemed}</p>
+              </div>
+              <div class="glass-panel rounded-3xl p-5">
+                <span class="text-xs font-bold text-stone-500">Aktif Notifikasi</span>
+                <p class="text-3xl font-extrabold text-amber-600 mt-1">${activePushCount}</p>
+              </div>
+            </div>
+
+            <!-- Daftar Pelanggan Terdaftar -->
+            <div class="glass-panel rounded-3xl overflow-hidden">
+              <div class="p-5 border-b border-stone-200/70">
+                <h2 class="text-base font-extrabold text-[#2C1810]">Daftar Member Terdaftar</h2>
+                <p class="text-xs text-stone-500">Pantau jumlah stempel aktif, status notifikasi latar belakang, dan kelola member</p>
+              </div>
+              ${
+                state.members.length === 0
+                  ? `<div class="p-8 text-center text-sm text-stone-500">Belum ada member terdaftar.</div>`
+                  : `<div class="overflow-x-auto">
+                      <table class="w-full text-left border-collapse">
+                        <thead>
+                          <tr class="bg-orange-50/70 text-[11px] font-extrabold uppercase text-stone-500 border-b border-stone-200/70">
+                            <th class="py-3 px-4">Pelanggan</th>
+                            <th class="py-3 px-4">Stempel</th>
+                            <th class="py-3 px-4">Klaim</th>
+                            <th class="py-3 px-4">Notifikasi</th>
+                            <th class="py-3 px-4 text-right">Aksi</th>
+                          </tr>
+                        </thead>
+                        <tbody class="divide-y divide-stone-100 text-sm">
+                          ${state.members
+                            .map((m) => {
+                              const hasPush = Boolean(m.fcm_token && m.fcm_token.trim() !== "");
+                              return `
+                                <tr>
+                                  <td class="py-3.5 px-4">
+                                    <p class="font-bold text-[#2C1810]">${esc(m.name)}</p>
+                                    <p class="text-xs text-stone-500">${esc(m.member_id)}</p>
+                                  </td>
+                                  <td class="py-3.5 px-4 font-extrabold text-orange-600">${m.stamps}/${target}</td>
+                                  <td class="py-3.5 px-4 font-semibold text-stone-700">${m.total_redeemed || 0}x</td>
+                                  <td class="py-3.5 px-4">
+                                    ${
+                                      hasPush
+                                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">🔔 Aktif</span>`
+                                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-stone-100 text-stone-500 text-xs font-semibold">Nonaktif</span>`
+                                    }
+                                  </td>
+                                  <td class="py-3.5 px-4 text-right">
+                                    <button onclick="window.kpjAskDeleteMember('${esc(m.member_id)}', '${esc(m.name)}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 text-xs font-bold transition">
+                                      Hapus
+                                    </button>
+                                  </td>
+                                </tr>
+                              `;
+                            })
+                            .join("")}
+                        </tbody>
+                      </table>
+                    </div>`
+              }
+            </div>
+
+            <!-- Log Transaksi Terbaru -->
+            <div class="glass-panel rounded-3xl overflow-hidden">
+              <div class="p-5 border-b border-stone-200/70">
+                <h2 class="text-base font-extrabold text-[#2C1810]">Transaksi Terbaru</h2>
+                <p class="text-xs text-stone-500">Log penambahan stempel dan penukaran hadiah secara real-time</p>
+              </div>
+              ${
+                state.transactions.length === 0
+                  ? `<div class="p-8 text-center text-sm text-stone-500">Belum ada transaksi tercatat.</div>`
+                  : `<div class="divide-y divide-stone-100">
+                      ${state.transactions
+                        .slice(0, 12)
+                        .map(
+                          (tx) => `
+                          <div class="p-4 flex items-center justify-between gap-3">
+                            <div>
+                              <p class="font-bold text-sm text-[#2C1810]">${esc(tx.member_name)} <span class="text-xs font-normal text-stone-500">(${esc(tx.member_id)})</span></p>
+                              <p class="text-[11px] text-stone-500 mt-0.5">${formatDateId(tx.created_at)} &bull; Kasir: ${esc(tx.cashier_name || "-")}</p>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${
+                              tx.type === "REDEEM" ? "bg-emerald-100 text-emerald-800" : "bg-orange-100 text-orange-800"
+                            }">
+                              ${tx.type === "REDEEM" ? "REDEEM" : "+1 STEMPEL"}
+                            </span>
+                          </div>
+                        `
+                        )
+                        .join("")}
+                    </div>`
+              }
+            </div>
+          </div>
+        `;
+      } else if (state.tab === "promo") {
+        content = `
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="glass-panel rounded-3xl p-6">
+              <h2 class="text-base font-extrabold text-[#2C1810]">Kirim Broadcast Promo Web Push</h2>
+              <p class="text-xs text-stone-500 mt-1">Kirim notifikasi promo langsung ke layar HP pelanggan terdaftar.</p>
+
+              <form onsubmit="window.kpjSendPromo(event)" class="mt-4 space-y-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-[#2C1810] mb-1">Target Pelanggan</label>
+                  <select id="promo-target" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-orange-500">
+                    <option value="ALL">Semua Pelanggan</option>
+                    <option value="NEAR_REWARD">Sisa 1–2 Stempel (Hampir Dapat Hadiah)</option>
+                    <option value="INACTIVE">Pasif > ${Number(state.config.reminder_days_inactive) || 7} Hari Tidak Berkunjung</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-[#2C1810] mb-1">Judul Promo</label>
+                  <input id="promo-title" type="text" required placeholder="Contoh: Promo Ngopi Sore! ☕" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-orange-500" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-[#2C1810] mb-1">Isi Pesan</label>
+                  <textarea id="promo-body" rows="3" required placeholder="Tulis pesan promo menarik untuk pelanggan..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-orange-500"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-lg shadow-orange-600/25 transition">
+                  🚀 Kirim Broadcast Sekarang
+                </button>
+              </form>
+            </div>
+
+            <div class="space-y-6">
+              <div class="glass-panel rounded-3xl p-6">
+                <h2 class="text-base font-extrabold text-[#2C1810]">Pengingat Otomatis Pelanggan</h2>
+                <p class="text-xs text-stone-500 mt-1">Pindai pelanggan yang hampir dapat hadiah maupun lama tidak mampir.</p>
+
+                <form onsubmit="window.kpjSaveRules(event)" class="mt-4 space-y-4">
+                  <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-white border border-stone-200 cursor-pointer">
+                    <input id="auto-near-reward" type="checkbox" ${state.config.reminder_near_reward ? "checked" : ""} class="mt-1 w-4 h-4 accent-orange-600" />
+                    <div>
+                      <span class="block text-sm font-bold text-[#2C1810]">Pengingat Sisa 1–2 Stempel Lagi</span>
+                      <span class="block text-xs text-stone-500 mt-0.5">Kirim pengingat saat stempel hampir mencapai ${target}/${target}.</span>
+                    </div>
+                  </label>
+
+                  <div class="p-3.5 rounded-2xl bg-white border border-stone-200">
+                    <label class="block text-sm font-bold text-[#2C1810]">Batas Hari Pelanggan Pasif</label>
+                    <div class="flex items-center gap-2 mt-2">
+                      <input id="auto-inactive-days" type="number" min="1" max="90" value="${Number(state.config.reminder_days_inactive) || 7}" class="w-24 px-3 py-2 rounded-xl bg-stone-50 border border-stone-200 text-sm font-bold" />
+                      <span class="text-xs font-bold text-stone-700">Hari tidak berkunjung</span>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <button type="submit" class="py-3 px-4 rounded-xl bg-stone-100 hover:bg-stone-200 text-[#2C1810] font-bold text-xs transition">
+                      Simpan Aturan
+                    </button>
+                    <button type="button" onclick="window.kpjRunReminderSweep()" class="py-3 px-4 rounded-xl espresso-surface hover:opacity-95 text-amber-300 font-bold text-xs shadow-md transition">
+                      ⚡ Jalankan Cek & Kirim Pengingat Sekarang
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="glass-panel rounded-3xl p-5">
+                <h3 class="text-sm font-extrabold text-[#2C1810] mb-3">Riwayat Promo Terkirim</h3>
+                ${
+                  state.notifications.length === 0
+                    ? `<p class="text-xs text-stone-500 text-center py-4">Belum ada promo terkirim.</p>`
+                    : `<div class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+                        ${state.notifications
+                          .map(
+                            (n) => `
+                            <div class="p-3 rounded-2xl bg-white border border-stone-200/80">
+                              <div class="flex justify-between gap-2">
+                                <p class="font-bold text-xs text-[#2C1810]">${esc(n.title)}</p>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">${esc(n.target_type || "ALL")}</span>
+                              </div>
+                              <p class="text-xs text-stone-600 mt-1">${esc(n.body)}</p>
+                            </div>
+                          `
+                          )
+                          .join("")}
+                      </div>`
+                }
+              </div>
+            </div>
+          </div>
+        `;
+      } else {
+        content = `
+          <div class="max-w-xl mx-auto glass-panel rounded-3xl p-6">
+            <h2 class="text-lg font-extrabold text-[#2C1810]">Pengaturan Toko & Logo</h2>
+            <p class="text-xs text-stone-500 mt-1">Logo yang diunggah akan langsung memperbarui seluruh kartu, notifikasi, dan logo pemicu akses rahasia 5x tap.</p>
+
+            <form onsubmit="window.kpjSaveSettings(event)" class="mt-5 space-y-4">
+              <div class="p-4 rounded-2xl bg-orange-50/80 border border-orange-200/80 flex flex-col sm:flex-row items-center gap-4">
+                ${renderInteractiveLogo("w-16 h-16", "w-8 h-8")}
+                <div class="flex-1 text-center sm:text-left">
+                  <p class="text-xs font-extrabold text-[#2C1810]">Logo Brand Toko</p>
+                  <p class="text-[11px] text-stone-600 mt-0.5">Unggah gambar logo dari perangkat Anda atau tempel tautan URL logo.</p>
+                  <label class="mt-2 inline-block px-3.5 py-1.5 rounded-xl espresso-surface text-white text-xs font-bold cursor-pointer hover:opacity-95 transition">
+                    📁 Unggah Gambar Logo
+                    <input type="file" accept="image/*" onchange="window.kpjUploadLogo(event)" class="hidden" />
+                  </label>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-[#2C1810] mb-1">URL Gambar Logo / Data URL</label>
+                <input id="set-logo-url" type="text" value="${esc(state.config.logo_url)}" placeholder="Kosongkan untuk memakai ikon cangkir kopi default" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-orange-500" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-[#2C1810] mb-1">Nama Brand</label>
+                <input id="set-brand-name" type="text" required value="${esc(state.config.brand_name)}" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-orange-500" />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-[#2C1810] mb-1">Target Stempel</label>
+                  <input id="set-target-stamps" type="number" min="3" max="16" required value="${Number(state.config.target_stamps) || 8}" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-orange-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#2C1810] mb-1">PIN Kasir</label>
+                  <input id="set-cashier-pin" type="text" required value="${esc(state.config.cashier_pin)}" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-orange-500" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label class="block text-xs font-bold text-[#2C1810] mb-1">Nama Hadiah</label>
+                  <input id="set-reward-title" type="text" required value="${esc(state.config.reward_title)}" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-orange-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-[#2C1810] mb-1">Hari Pengingat Pasif</label>
+                  <input id="set-inactive-days" type="number" min="1" max="90" required value="${Number(state.config.reminder_days_inactive) || 7}" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-stone-200 text-sm focus:outline-none focus:border-orange-500" />
+                </div>
+              </div>
+
+              <button type="submit" class="w-full py-3.5 rounded-xl bg-orange-600 hover:bg-orange-700 text-white font-bold text-sm shadow-lg shadow-orange-600/25 transition">
+                Simpan Pengaturan Toko
+              </button>
+            </form>
+          </div>
+        `;
+      }
+
+      return renderRoleShell("Pemilik Usaha", menus, content, "Keluar ke Halaman Pelanggan");
+    }
+
+    // =========================================================================
+    // 8. RENDER ENGINE & GENERATOR QR PELANGGAN
+    // =========================================================================
+    function render() {
+      const bannerEl = document.getElementById("preview-banner");
+      if (IS_PREVIEW) {
+        bannerEl.classList.remove("hidden");
+        bannerEl.innerHTML = `
+          <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
+            <span class="font-extrabold text-amber-400">● MODE PREVIEW</span>
+            <span>Member Demo: <strong class="text-white">081234567890</strong> (Rina 6/8) &bull; <strong class="text-white">081298765432</strong> (Dimas 8/8)</span>
+            <span>Ketuk Logo <strong>5x</strong> untuk Akses Staf & Pemilik (PIN Kasir: 1234)</span>
+          </div>
+        `;
+      } else {
+        bannerEl.classList.add("hidden");
+        bannerEl.innerHTML = "";
+      }
+
+      const root = document.getElementById("app-root");
+      if (state.view === "member") {
+        root.innerHTML = renderMemberPortal();
+        drawMemberQrCode();
+      } else if (state.view === "cashier") {
+        root.innerHTML = renderCashierPortal();
+      } else if (state.view === "admin") {
+        root.innerHTML = renderAdminPortal();
+      } else {
+        root.innerHTML = renderCleanCustomerLanding();
+      }
+    }
+
+    function drawMemberQrCode() {
+      const canvas = document.getElementById("member-qr-canvas");
+      if (!canvas || !state.currentMember) return;
+      try {
+        if (typeof QRious !== "undefined") {
+          new QRious({
+            element: canvas,
+            value: String(state.currentMember.member_id),
+            size: 144,
+            background: "#FFFFFF",
+            foreground: "#2C1810",
+            level: "M"
+          });
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 9. BINDING GLOBAL & INISIALISASI
+    // =========================================================================
+    window.kpjSecretTap = handleSecretLogoTap;
+    window.kpjSwitchSecretTab = (tab) => openStaffOwnerModal(tab);
+    window.kpjCustomerLogin = handleCustomerLogin;
+    window.kpjSubmitCashierLogin = handleCashierLogin;
+    window.kpjSubmitAdminLogin = handleAdminLogin;
+    window.kpjOneTapActivate = activatePushAndInstallOneTap;
+    window.kpjToggleScanner = startQrScanner;
+    window.kpjTriggerQrImage = triggerQrImagePicker;
+    window.kpjHandleQrImageFile = handleQrImageFile;
+    window.kpjSearchWa = async (e) => {
+      e.preventDefault();
+      const val = document.getElementById("cashier-search-wa").value;
+      await lookupCustomer(val);
+    };
+    window.kpjAskAddStamp = openAddStampConfirm;
+    window.kpjExecuteAddStamp = executeAddStamp;
+    window.kpjAskRedeem = openRedeemConfirm;
+    window.kpjExecuteRedeem = executeRedeem;
+    window.kpjAskDeleteMember = confirmDeleteMember;
+    window.kpjExecuteDeleteMember = executeDeleteMember;
+    window.kpjSaveSettings = saveStoreSettings;
+    window.kpjUploadLogo = handleLogoFileUpload;
+    window.kpjSendPromo = sendPromoBroadcast;
+    window.kpjSaveRules = saveReminderRules;
+    window.kpjRunReminderSweep = runManualReminderSweep;
+    window.kpjCloseModal = closeModal;
+
+    window.kpjSetTab = async (nextTab) => {
+      if (state.isScanning) {
+        await stopQrScanner();
+      }
+      state.tab = nextTab;
+      render();
+    };
+
+    window.kpjExitRole = async () => {
+      if (state.isScanning) {
+        await stopQrScanner();
+      }
+      if (state.view === "admin" && !IS_PREVIEW && fbAuth) {
+        await signOut(fbAuth);
+      }
+      state.adminUser = null;
+      state.currentMember = null;
+      state.scannedMember = null;
+      state.cashierName = "";
+      state.cameraBlockedInfo = "";
+      state.oneTapActivated = false;
+      state.view = "landing";
+      render();
+    };
+
+
+    (async function boot() {
+      await registerInlineServiceWorker();
+      if (IS_PREVIEW) {
+        initPreviewMemoryData();
+        render();
+      } else {
+        render();
+        await initProductionFirebase();
+      }
+    })();
+  </script>
+</body>
+</html>
